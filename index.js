@@ -5,12 +5,23 @@ import pgPromise from 'pg-promise';
 import flash from 'express-flash';
 import session from 'express-session';
 import learningIsizulu from './services/learningIsizulu.js'
+import dotenv from 'dotenv';
+dotenv.config();
 
-const pgp = pgPromise();
+const connectionString = process.env.DATABASE_URL;
 
+if (!connectionString) {
+    throw new Error('DATABASE_URL is not configured');
+}
 
-const connectionString = process.env.DATABASE_URL || 'postgres://learning_isizulu_db_user:YvwWEV8OVJ2kQFSCnhY65Y5olSPwqWcP@dpg-clnelm5e89qs739eb6l0-a.oregon-postgres.render.com/learning_isizulu_db?ssl=true';
 const db = pgp(connectionString);
+
+app.use(session({
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false
+}));
+
 const learningIsizuluRoute = learningIsizulu(db)
 const app = express();
 
